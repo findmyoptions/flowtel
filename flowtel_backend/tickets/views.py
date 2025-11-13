@@ -47,3 +47,18 @@ def latest_analysis(request):
     
     serializer = AnalysisRunSerializer(analysis)
     return Response(serializer.data)
+
+
+@api_view(['DELETE'])
+def delete_all_tickets(request):
+    """Delete all tickets and cleanup orphaned analysis runs"""
+    count = Ticket.objects.count()
+    Ticket.objects.all().delete()
+    
+    # Clean up analysis runs with no ticket analyses
+    AnalysisRun.objects.filter(ticket_analyses__isnull=True).delete()
+    
+    return Response(
+        {'message': f'Deleted {count} ticket(s)'},
+        status=status.HTTP_200_OK
+    )

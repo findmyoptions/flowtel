@@ -15,6 +15,27 @@ function App() {
     setRefreshTickets(prev => prev + 1)
   }
 
+  const handleDeleteAll = async () => {
+    if (!confirm('Delete all tickets? This cannot be undone.')) {
+      return
+    }
+
+    try {
+      const response = await fetch('http://localhost:8000/api/tickets/delete-all/', {
+        method: 'DELETE'
+      })
+
+      if (response.ok) {
+        setRefreshTickets(prev => prev + 1)
+        setSelectedTicketIds([])
+      } else {
+        alert('Failed to delete tickets')
+      }
+    } catch (error) {
+      alert('Error: ' + error.message)
+    }
+  }
+
   const handleAnalyze = async () => {
     setAnalyzing(true)
     try {
@@ -42,32 +63,40 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-blue-600 text-white py-6 shadow-lg">
-        <div className="container mx-auto px-4">
-          <h1 className="text-3xl font-bold">Support Ticket Analyst</h1>
-          <p className="text-blue-100 mt-1">AI-powered ticket analysis</p>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+      <header className="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-8 shadow-xl">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-4xl font-bold">Support Ticket Analyst</h1>
+          <p className="text-blue-100 mt-2 text-lg">AI-powered ticket analysis</p>
         </div>
       </header>
 
       <main className="container mx-auto px-4 py-8">
         <div className="grid gap-8 lg:grid-cols-2">
           {/* Left column: Create and List */}
-          <div className="space-y-6">
-            <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-xl font-bold mb-4">Create Ticket</h2>
+          <div className="space-y-8">
+            <div className="bg-white rounded-xl shadow-lg p-6 border border-slate-200">
+              <h2 className="text-2xl font-bold mb-6 text-slate-800 border-b pb-3">Create Ticket</h2>
               <TicketForm onTicketCreated={handleTicketCreated} />
             </div>
 
-            <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-xl font-bold mb-4">
-                All Tickets
-                {selectedTicketIds.length > 0 && (
-                  <span className="text-sm font-normal text-blue-600 ml-2">
-                    ({selectedTicketIds.length} selected)
-                  </span>
-                )}
-              </h2>
+            <div className="bg-white rounded-xl shadow-lg p-6 border border-slate-200">
+              <div className="flex items-center justify-between mb-6 border-b pb-3">
+                <h2 className="text-2xl font-bold text-slate-800">
+                  All Tickets
+                  {selectedTicketIds.length > 0 && (
+                    <span className="text-base font-normal text-blue-600 ml-2">
+                      ({selectedTicketIds.length} selected)
+                    </span>
+                  )}
+                </h2>
+                <button
+                  onClick={handleDeleteAll}
+                  className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 text-sm font-semibold shadow-md transition-all"
+                >
+                  Delete All
+                </button>
+              </div>
               <TicketList 
                 refresh={refreshTickets} 
                 onSelectTickets={setSelectedTicketIds}
@@ -76,13 +105,13 @@ function App() {
           </div>
 
           {/* Right column: Analysis */}
-          <div className="space-y-6">
-            <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-xl font-bold mb-4">Analysis</h2>
+          <div className="space-y-8">
+            <div className="bg-white rounded-xl shadow-lg p-6 border border-slate-200">
+              <h2 className="text-2xl font-bold mb-6 text-slate-800 border-b pb-3">Analysis</h2>
               <button 
                 onClick={handleAnalyze}
                 disabled={analyzing}
-                className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed w-full"
+                className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 disabled:from-slate-400 disabled:to-slate-500 disabled:cursor-not-allowed w-full font-semibold shadow-md transition-all"
               >
                 {analyzing ? (
                   <span className="flex items-center justify-center">
@@ -98,9 +127,9 @@ function App() {
               </button>
             </div>
 
-            <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-xl font-bold mb-4">Results</h2>
-              <AnalysisResults refresh={refreshAnalysis} />
+            <div className="bg-white rounded-xl shadow-lg p-6 border border-slate-200">
+              <h2 className="text-2xl font-bold mb-6 text-slate-800 border-b pb-3">Results</h2>
+              <AnalysisResults refresh={refreshAnalysis} analyzing={analyzing} />
             </div>
           </div>
         </div>
