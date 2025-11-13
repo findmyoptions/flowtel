@@ -1,5 +1,6 @@
 from django.urls import path
+from . import views
 
 urlpatterns = [
-    # Will add analysis endpoints here
+    path('analyze/', views.analyze, name='analyze'),
 ]
