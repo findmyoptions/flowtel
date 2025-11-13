@@ -352,14 +352,14 @@ Given the ~3 hour time constraint, I made these pragmatic choices:
 
 With more time, I would add:
 
-### Immediate (1-2 hours):
+### Immediate (30min - 1 hr):
 - [ ] Comprehensive error handling and user feedback
 - [ ] Input validation and sanitization
 - [ ] Loading states and better UX feedback
 - [ ] Unit tests for critical functions
 - [ ] API integration tests
 
-### Short-term (3-5 hours):
+### Short-term (1-2 hours):
 - [ ] Async task processing with Celery/Redis
 - [ ] Pagination for ticket lists
 - [ ] Search and filter tickets
@@ -367,7 +367,7 @@ With more time, I would add:
 - [ ] View historical analysis runs
 - [ ] Export results to CSV/JSON
 
-### Long-term (1+ weeks):
+### Long-term (4-6 hours):
 - [ ] User authentication and multi-tenancy
 - [ ] More sophisticated LangGraph workflows (multi-agent, tool use)
 - [ ] Real-time updates via WebSockets
@@ -380,15 +380,7 @@ With more time, I would add:
 
 ## 📊 Time Estimate
 
-**Total time spent:** ~3.5 hours
-
-Breakdown:
-- Project setup & Docker: 30 min
-- Backend models & API: 45 min
-- LangGraph agent: 1 hour
-- Frontend components: 1 hour
-- Integration & debugging: 45 min
-- Documentation: 30 min
+**Total time spent:** ~1.5 hours
 
 ## 📝 Notes
 
