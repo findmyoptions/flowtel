@@ -1,3 +1,49 @@
-from django.shortcuts import render
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .models import Ticket, AnalysisRun
+from .serializers import TicketSerializer, AnalysisRunSerializer
 
-# Create your views here.
+
+@api_view(['POST'])
+def create_tickets(request):
+    """Bulk create tickets from array"""
+    tickets_data = request.data
+    
+    if not isinstance(tickets_data, list):
+        return Response(
+            {'error': 'Expected array of tickets'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    
+    serializer = TicketSerializer(data=tickets_data, many=True)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['GET'])
+def list_tickets(request):
+    """Get all tickets"""
+    tickets = Ticket.objects.all()
+    serializer = TicketSerializer(tickets, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+def latest_analysis(request):
+    """Get the most recent analysis run with results"""
+    analysis = AnalysisRun.objects.prefetch_related(
+        'ticket_analyses__ticket'
+    ).first()
+    
+    if not analysis:
+        return Response(
+            {'message': 'No analysis runs yet'},
+            status=status.HTTP_404_NOT_FOUND
+        )
+    
+    serializer = AnalysisRunSerializer(analysis)
+    return Response(serializer.data)
